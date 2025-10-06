@@ -1,0 +1,35 @@
+const fs = require('fs');
+const https = require('https');
+const path = require('path');
+const express = require('express');
+const mongoose = require('mongoose');
+const dotenv = require('dotenv');
+
+dotenv.config();
+
+const { PORT = 8443, MONGODB_URI } = process.env;
+
+if (!MONGODB_URI) {
+  console.error('Missing MONGODB_URI in .env');
+  process.exit(1);
+}
+
+mongoose.connect(MONGODB_URI)
+  .then(() => console.log('MongoDB connected'))
+  .catch(err => { console.error('MongoDB error:', err.message); process.exit(1); });
+
+const app = express();
+app.disable('x-powered-by');
+
+app.get('/api/health', (req, res) => res.json({ ok: true }));
+
+const keyPath = path.join(__dirname, '..', 'certs', 'localhost-key.pem');
+const certPath = path.join(__dirname, '..', 'certs', 'localhost.pem');
+
+if (!fs.existsSync(keyPath) || !fs.existsSync(certPath)) {
+  console.error('TLS certs missing. Run the mkcert step.');
+  process.exit(1);
+}
+
+https.createServer({ key: fs.readFileSync(keyPath), cert: fs.readFileSync(certPath) }, app)
+  .listen(PORT, () => console.log(`HTTPS API on https://localhost:${PORT}`));
