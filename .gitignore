@@ -3,3 +3,6 @@ node_modules
 server/certs
 client/node_modules
 .DS_Store
+
+cookies.txt
+server/.env*
