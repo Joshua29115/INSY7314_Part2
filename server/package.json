@@ -5,7 +5,8 @@
   "scripts": {
     "test": "jest --coverage --runInBand",
     "dev": "nodemon src/index.js",
-    "start": "node src/index.js"
+    "start": "node src/index.js",
+    "lint": "eslint ."
   },
   "keywords": [],
   "author": "",
@@ -27,6 +28,8 @@
     "morgan": "^1.10.1"
   },
   "devDependencies": {
+    "eslint": "^8.57.0",
+    "eslint-plugin-security": "^3.0.1",
     "jest": "^30.2.0",
     "mongodb-memory-server": "^10.2.3",
     "nodemon": "^3.1.10",
