@@ -67,6 +67,7 @@ jobs:
 
       # 🔽 SonarCloud scan (reads sonar-project.properties, uses coverage files above)
       - name: SonarCloud Scan
+        if: ${{ github.repository == 'VCDN-2025/insy7314-poe-part-2-Joshua29115' && github.ref_name == 'main' }}
         uses: SonarSource/sonarcloud-github-action@v2.3
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
