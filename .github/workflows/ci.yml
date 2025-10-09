@@ -1,31 +1,66 @@
 name: ci
+
 on:
   push:
-    branches: [ "**" ]
+    branches: ["**"]
   pull_request:
-    branches: [ "**" ]
+    branches: ["**"]
 
 jobs:
-  build-and-scan:
+  lint:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        workdir: [ "server", "client" ]
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: 20
 
-      - name: Install deps
-        working-directory: ${{ matrix.workdir }}
-        run: npm ci || npm i
+      - name: Lint server
+        working-directory: server
+        run: |
+          npm ci
+          npm run lint
 
-      - name: Lint (if configured)
-        working-directory: ${{ matrix.workdir }}
-        run: npx eslint . || echo "eslint not configured"
+      - name: Lint client
+        working-directory: client
+        run: |
+          npm ci
+          npm run lint
 
-      - name: Security audit (high+)
-        working-directory: ${{ matrix.workdir }}
-        run: npm audit --audit-level=high || true
+  test:
+    needs: lint
+    runs-on: ubuntu-latest
+    env:
+      CI: true
+      FORCE_COLOR: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Test server (Jest)
+        working-directory: server
+        run: |
+          npm ci
+          npm test -- --coverage
+
+      - name: Upload server coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-coverage
+          path: server/coverage
+
+      - name: Test client (Vitest)
+        working-directory: client
+        run: |
+          npm ci
+          npm test
+
+      - name: Upload client coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: client-coverage
+          path: client/coverage
